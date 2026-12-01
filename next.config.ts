@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
     // AVIF/WebP: imágenes más livianas sin cambiar los archivos originales
     formats: ['image/avif', 'image/webp'],
   },
+  // Propuesta KRico: /krico (y /krico/) abre directamente public/krico/index.html
+  async rewrites() {
+    return [
+      { source: '/krico', destination: '/krico/index.html' },
+    ];
+  },
   async headers() {
     return [
       {
