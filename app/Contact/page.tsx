@@ -3,7 +3,7 @@
 import SectionBackdrop from '@/components/ui/SectionBackdrop';
 import { SITE_STATS } from '@/lib/site-stats';
 import { useEffect, useId, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
     Mail, Phone, MapPin, Clock, Send,
     MessageSquare, CheckCircle, AlertCircle,
@@ -156,6 +156,172 @@ const SelectField = ({
     );
 };
 
+
+type SentSummary = { name: string; email: string; at: string };
+
+// Chispas que salen del check al confirmarse el envío (posiciones fijas: sin aleatoriedad, sin problemas de hidratación)
+const BURST = Array.from({ length: 18 }, (_, i) => {
+    const angle = (i / 18) * Math.PI * 2 + (i % 2 ? 0.12 : 0);
+    const dist = 62 + (i % 4) * 14;
+    return {
+        x: Math.cos(angle) * dist,
+        y: Math.sin(angle) * dist,
+        size: 3 + (i % 3),
+        delay: 0.5 + (i % 6) * 0.025,
+        color: ['#ecfccb', '#a3e635', '#34d399'][i % 3],
+    };
+});
+
+function SuccessPanel({ sent, onReset }: { sent: SentSummary; onReset: () => void }) {
+    const reduce = useReducedMotion();
+    const headingRef = useRef<HTMLHeadingElement>(null);
+    const firstName = sent.name.split(/\s+/)[0] || 'amigo';
+
+    // Mueve el foco al mensaje para lectores de pantalla y navegación con teclado
+    useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, []);
+
+    const steps = [
+        { title: 'Mensaje recibido', desc: `Hoy a las ${sent.at} (hora de Costa Rica).`, state: 'done' as const },
+        { title: 'Lo revisamos con calma', desc: 'Lo leemos con atención para responderte con algo útil, no con una plantilla.', state: 'active' as const },
+        { title: 'Te respondemos', desc: `En ${RESPONSE_TIME}, a ${sent.email}.`, state: 'next' as const },
+    ];
+
+    return (
+        <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="relative py-4 sm:py-8 text-center"
+        >
+            {/* Check animado */}
+            <div className="relative mx-auto mb-8 flex h-28 w-28 items-center justify-center">
+                {!reduce && (
+                    <motion.span
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-lime-400/25 blur-2xl"
+                        initial={{ scale: 0.4, opacity: 0 }}
+                        animate={{ scale: [0.4, 1.25, 1], opacity: [0, 0.9, 0.5] }}
+                        transition={{ duration: 1.4, ease: 'easeOut' }}
+                    />
+                )}
+                {!reduce && BURST.map((b, i) => (
+                    <motion.span
+                        key={i}
+                        aria-hidden
+                        className="absolute rounded-full"
+                        style={{ width: b.size, height: b.size, background: b.color, boxShadow: `0 0 8px ${b.color}` }}
+                        initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
+                        animate={{ x: b.x, y: b.y, opacity: [0, 1, 0], scale: [0, 1.2, 0.6] }}
+                        transition={{ duration: 1.1, delay: b.delay, ease: 'easeOut' }}
+                    />
+                ))}
+                <svg viewBox="0 0 100 100" className="relative h-24 w-24" aria-hidden>
+                    <defs>
+                        <linearGradient id="ok-grad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stopColor="#d9f99d" />
+                            <stop offset="55%" stopColor="#a3e635" />
+                            <stop offset="100%" stopColor="#34d399" />
+                        </linearGradient>
+                    </defs>
+                    <motion.circle
+                        cx="50" cy="50" r="44" fill="rgba(163,230,53,0.06)" stroke="url(#ok-grad)" strokeWidth="2.5" strokeLinecap="round"
+                        initial={reduce ? false : { pathLength: 0, rotate: -90 }}
+                        animate={{ pathLength: 1, rotate: -90 }}
+                        style={{ originX: '50%', originY: '50%' }}
+                        transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
+                    />
+                    <motion.path
+                        d="M31 52 L44 65 L70 37" fill="none" stroke="url(#ok-grad)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
+                        initial={reduce ? false : { pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 0.55, delay: 0.7, ease: 'easeOut' }}
+                    />
+                </svg>
+            </div>
+
+            <motion.p
+                initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.6 }}
+                className="text-[10px] uppercase tracking-[0.3em] text-lime-400/70 mb-3"
+            >
+                — Mensaje enviado
+            </motion.p>
+            <motion.h3
+                ref={headingRef}
+                tabIndex={-1}
+                initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                className="text-3xl sm:text-5xl font-light text-white leading-tight outline-none"
+                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+                Gracias, <span className="bg-gradient-to-r from-lime-300 via-lime-400 to-emerald-400 bg-clip-text text-transparent">{firstName}</span>.
+            </motion.h3>
+            <motion.p
+                initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.15, duration: 0.7 }}
+                className="mt-3 text-sm sm:text-base text-slate-400 max-w-md mx-auto leading-relaxed"
+            >
+                Tu mensaje ya está en camino. Te enviamos una confirmación a <span className="text-slate-200">{sent.email}</span> (si no la ves, revisa spam).
+            </motion.p>
+
+            {/* Línea de tiempo */}
+            <ol className="mt-10 mx-auto max-w-md text-left">
+                {steps.map((st, i) => (
+                    <motion.li
+                        key={st.title}
+                        initial={reduce ? false : { opacity: 0, x: -12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 1.3 + i * 0.18, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative flex gap-4 pb-6 last:pb-0"
+                    >
+                        {i < steps.length - 1 && (
+                            <span aria-hidden className={`absolute left-[13px] top-7 bottom-0 w-px ${st.state === 'done' ? 'bg-lime-400/50' : 'bg-slate-700/60'}`} />
+                        )}
+                        <span className={`relative mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border
+                            ${st.state === 'done' ? 'border-lime-400/70 bg-lime-400/15 text-lime-300'
+                                : st.state === 'active' ? 'border-lime-400/50 text-lime-300'
+                                    : 'border-slate-700 text-slate-600'}`}>
+                            {st.state === 'done' ? <CheckCircle className="h-3.5 w-3.5" /> : (
+                                <>
+                                    {st.state === 'active' && !reduce && <span aria-hidden className="absolute inset-0 rounded-full border border-lime-400/50 animate-ping" />}
+                                    <span className={`h-1.5 w-1.5 rounded-full ${st.state === 'active' ? 'bg-lime-400' : 'bg-slate-600'}`} />
+                                </>
+                            )}
+                        </span>
+                        <span>
+                            <span className={`block text-sm ${st.state === 'next' ? 'text-slate-400' : 'text-white'}`}>{st.title}</span>
+                            <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">{st.desc}</span>
+                        </span>
+                    </motion.li>
+                ))}
+            </ol>
+
+            {/* Acciones */}
+            <motion.div
+                initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.95, duration: 0.6 }}
+                className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3"
+            >
+                <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 px-6 py-3 border border-emerald-400/40 text-sm text-emerald-300 hover:bg-emerald-400/10 hover:border-emerald-400/70 transition-colors"
+                >
+                    <MessageSquare className="w-4 h-4" />
+                    ¿Urgente? Escríbenos por WhatsApp
+                </a>
+                <button
+                    type="button"
+                    onClick={onReset}
+                    className="px-6 py-3 text-sm text-slate-400 hover:text-white underline-offset-4 hover:underline transition-colors"
+                >
+                    Enviar otro mensaje
+                </button>
+            </motion.div>
+        </motion.div>
+    );
+}
+
 export default function Contact() {
     const [formData, setFormData] = useState<FormData>({
         name: '', email: '', company: '', phone: '', service: '', budget: '', message: '', website: '',
@@ -166,6 +332,7 @@ export default function Contact() {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [online, setOnline] = useState<boolean | null>(null);
+    const [sent, setSent] = useState<SentSummary | null>(null);
     const statusRef = useRef<HTMLDivElement>(null);
 
     // Estado de atención (solo en cliente para evitar diferencias de hidratación)
@@ -248,6 +415,11 @@ export default function Contact() {
                 return;
             }
 
+            setSent({
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                at: new Date().toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Costa_Rica' }),
+            });
             setSubmitStatus('success');
             setFormData({ name: '', email: '', company: '', phone: '', service: '', budget: '', message: '', website: '' });
             setTouched({});
@@ -454,8 +626,17 @@ export default function Contact() {
                             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                             className="md:col-span-2 lg:col-span-3"
                         >
-                            <div className="relative border border-slate-800/80 bg-white/[0.02] p-6 sm:p-8 lg:p-10">
+                            <div ref={statusRef} className="relative border border-slate-800/80 bg-white/[0.02] p-6 sm:p-8 lg:p-10 scroll-mt-24">
                             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime-400/60 to-transparent" />
+                            <AnimatePresence mode="wait" initial={false}>
+                            {submitStatus === 'success' && sent ? (
+                                <SuccessPanel
+                                    key="success"
+                                    sent={sent}
+                                    onReset={() => { setSubmitStatus('idle'); setSent(null); }}
+                                />
+                            ) : (
+                            <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
                             <div className="mb-8">
                                 <p className="text-[10px] uppercase tracking-[0.3em] text-lime-400/70 mb-2">— Nuevo mensaje</p>
                                 <h3 className="text-2xl sm:text-3xl font-light text-white" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
@@ -561,22 +742,6 @@ export default function Contact() {
                                 </div>
 
                                 <AnimatePresence>
-                                    {submitStatus === 'success' && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                                            ref={statusRef}
-                                            className="flex items-start gap-3 p-4 border-l-2 border-emerald-500/60 bg-emerald-500/5"
-                                        >
-                                            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                                            <div className="space-y-1">
-                                                <p className="text-sm text-emerald-300">¡Mensaje recibido! Gracias por escribirnos.</p>
-                                                <p className="text-sm text-emerald-400/70">
-                                                    Te enviamos una confirmación a tu correo (revisa también spam). Te respondemos en {RESPONSE_TIME}.
-                                                    ¿Es urgente? Escríbenos por <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-emerald-300">WhatsApp</a>.
-                                                </p>
-                                            </div>
-                                        </motion.div>
-                                    )}
                                     {submitStatus === 'error' && (
                                         <motion.div
                                             role="alert"
@@ -589,6 +754,9 @@ export default function Contact() {
                                     )}
                                 </AnimatePresence>
                             </form>
+                            </motion.div>
+                            )}
+                            </AnimatePresence>
                             </div>
                         </motion.div>
                     </div>
