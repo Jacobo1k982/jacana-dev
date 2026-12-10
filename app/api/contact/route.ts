@@ -61,26 +61,44 @@ export async function POST(req: Request) {
 
     try {
         // Resend NO lanza excepción ante un rechazo: devuelve { error }
+        const text = [
+            'Nuevo mensaje desde el formulario de contacto de jacana-dev.com',
+            '',
+            ...rows.map(([label, value]) => `${label}: ${value}`),
+            '',
+            'Mensaje:',
+            message,
+            '',
+            `Responde a este correo para escribirle a ${name} (${email}).`,
+        ].join('\n');
+
+        const html = `<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nuevo contacto</title></head>
+<body style="margin:0;padding:24px;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#1f2933;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e1e4e8;border-radius:8px;">
+    <tr><td style="padding:24px 28px;">
+      <h2 style="margin:0 0 16px 0;font-size:18px;font-weight:600;color:#1f2933;">Nuevo mensaje desde jacana-dev.com</h2>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+        ${rows.map(([label, value]) => `<tr>
+          <td style="padding:6px 16px 6px 0;color:#6b7785;font-size:13px;vertical-align:top;white-space:nowrap;">${label}</td>
+          <td style="padding:6px 0;color:#1f2933;font-size:14px;">${escapeHtml(value)}</td>
+        </tr>`).join('')}
+      </table>
+      <p style="margin:0 0 6px 0;color:#6b7785;font-size:13px;">Mensaje</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(message)}</p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
         const { error } = await resend.emails.send({
             from: MAIL_FROM,
             to: CONTACT_TO,
             replyTo: email,
-            subject: `Nuevo contacto: ${name}${service ? ` — ${service}` : ''}`,
-            html: `
-                <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; padding: 32px; background: #131923; color: #fff;">
-                    <h2 style="font-weight: 300; margin-bottom: 24px;">Nuevo mensaje desde jacana-dev.com</h2>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
-                        ${rows.map(([label, value]) => `
-                            <tr>
-                                <td style="padding: 6px 16px 6px 0; color: #7d8da3; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; vertical-align: top; white-space: nowrap;">${label}</td>
-                                <td style="padding: 6px 0; color: #d0d9e3; font-size: 14px;">${escapeHtml(value)}</td>
-                            </tr>
-                        `).join('')}
-                    </table>
-                    <p style="color: #7d8da3; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Mensaje</p>
-                    <p style="color: #d0d9e3; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</p>
-                </div>
-            `,
+            subject: `Nuevo contacto de ${name}${service ? ` - ${service}` : ''}`,
+            html,
+            text,
         });
         if (error) throw new Error(`${error.name ?? 'resend'}: ${error.message}`);
     } catch (err) {
