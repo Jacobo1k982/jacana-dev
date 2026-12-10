@@ -3,7 +3,7 @@
 import SectionBackdrop from '@/components/ui/SectionBackdrop';
 import { SITE_STATS } from '@/lib/site-stats';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
     Mail, Phone, MapPin, Clock,
     MessageSquare, ArrowRight, Plus, Minus,
