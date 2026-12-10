@@ -2,7 +2,7 @@
 
 import SectionBackdrop from '@/components/ui/SectionBackdrop';
 import { SITE_STATS } from '@/lib/site-stats';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Mail, Phone, MapPin, Clock, Send,
@@ -58,6 +58,25 @@ const stats = [
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MESSAGE_MAX = 600;
+const DRAFT_KEY = 'jacana-contact-draft';
+const SUBMIT_TIMEOUT_MS = 15000;
+// Tiempo de respuesta que prometemos al visitante (ajústalo al que realmente cumples)
+const RESPONSE_TIME = 'menos de 1 día hábil';
+const WHATSAPP_URL = `https://wa.me/50687905876?text=${encodeURIComponent('Hola Jacana Dev, me gustaría conversar sobre un proyecto.')}`;
+
+/** ¿Estamos dentro del horario de atención? (Costa Rica, UTC-6 sin horario de verano) */
+function isBusinessHoursNow(): boolean {
+    try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Costa_Rica', weekday: 'short', hour: 'numeric', hour12: false,
+        }).formatToParts(new Date());
+        const weekday = parts.find((p) => p.type === 'weekday')?.value ?? '';
+        const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0') % 24;
+        return !['Sat', 'Sun'].includes(weekday) && hour >= 9 && hour < 18;
+    } catch {
+        return false;
+    }
+}
 
 type FormData = {
     name: string; email: string; company: string; phone: string;
@@ -146,14 +165,40 @@ export default function Contact() {
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
+    const [online, setOnline] = useState<boolean | null>(null);
+    const statusRef = useRef<HTMLDivElement>(null);
+
+    // Estado de atención (solo en cliente para evitar diferencias de hidratación)
+    useEffect(() => {
+        setOnline(isBusinessHoursNow());
+        const t = setInterval(() => setOnline(isBusinessHoursNow()), 60_000);
+        return () => clearInterval(t);
+    }, []);
 
     // Prefill del servicio cuando se llega desde una página de servicio (?servicio=...)
     useEffect(() => {
+        // Recupera el borrador si el visitante recargó o hubo un error (sessionStorage: no persiste en equipos compartidos)
+        try {
+            const raw = sessionStorage.getItem(DRAFT_KEY);
+            if (raw) {
+                const draft = JSON.parse(raw) as Partial<FormData>;
+                setFormData((f) => ({ ...f, ...draft, website: '' }));
+            }
+        } catch { /* sin storage o borrador corrupto: se ignora */ }
         try {
             const sv = new URLSearchParams(window.location.search).get('servicio');
             if (sv && services.includes(sv)) setFormData((f) => ({ ...f, service: sv }));
         } catch { /* sin acceso a la URL: se deja el formulario vacío */ }
     }, []);
+
+    // Guarda el borrador mientras escribe
+    useEffect(() => {
+        try {
+            const { website: _hp, ...draft } = formData;
+            if (Object.values(draft).some((v) => v)) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+            else sessionStorage.removeItem(DRAFT_KEY);
+        } catch { /* storage no disponible */ }
+    }, [formData]);
 
     const errors = validate(formData);
 
@@ -172,16 +217,28 @@ export default function Contact() {
 
         if (Object.keys(errors).length > 0) {
             setSubmitStatus('error');
+            // Lleva el foco al primer campo con error (teclado y lectores de pantalla)
+            const first = (['name', 'email', 'message'] as const).find((k) => errors[k]);
+            if (first) document.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+            return;
+        }
+
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            setErrorMessage('Parece que no tienes conexión a internet. Tu mensaje se conserva: reintenta cuando vuelvas a estar en línea.');
+            setSubmitStatus('error');
             return;
         }
 
         setIsSubmitting(true);
         setSubmitStatus('idle');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
         try {
             const res = await fetch('/api/contact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
+                signal: controller.signal,
             });
             const data = await res.json().catch(() => ({}));
 
@@ -194,10 +251,16 @@ export default function Contact() {
             setSubmitStatus('success');
             setFormData({ name: '', email: '', company: '', phone: '', service: '', budget: '', message: '', website: '' });
             setTouched({});
-        } catch {
-            setErrorMessage('No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
+            try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+            requestAnimationFrame(() => statusRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+        } catch (err) {
+            const aborted = err instanceof DOMException && err.name === 'AbortError';
+            setErrorMessage(aborted
+                ? 'El envío tardó demasiado. Tu mensaje se conserva: intenta de nuevo o escríbenos por WhatsApp.'
+                : 'No pudimos conectar con el servidor. Tu mensaje se conserva: revisa tu conexión e intenta de nuevo.');
             setSubmitStatus('error');
         } finally {
+            clearTimeout(timer);
             setIsSubmitting(false);
         }
     };
@@ -312,6 +375,33 @@ export default function Contact() {
                                         </motion.a>
                                     );
                                 })}
+                            </div>
+
+                            {/* WhatsApp + estado de atención */}
+                            <div className="space-y-3">
+                                <a
+                                    href={WHATSAPP_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group flex items-center justify-between gap-4 p-4 border border-emerald-400/30 bg-emerald-400/[0.04] hover:bg-emerald-400/[0.09] hover:border-emerald-400/60 transition-colors"
+                                >
+                                    <span className="flex items-center gap-3">
+                                        <MessageSquare className="w-4 h-4 text-emerald-400" />
+                                        <span>
+                                            <span className="block text-sm text-white">Escríbenos por WhatsApp</span>
+                                            <span className="block text-[11px] text-slate-500">La forma más rápida de hablar con nosotros</span>
+                                        </span>
+                                    </span>
+                                    <ArrowRight className="shrink-0 w-4 h-4 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+                                </a>
+                                {online !== null && (
+                                    <p className="flex items-start gap-2 text-xs text-slate-500" role="status">
+                                        <span className={`mt-1 inline-block w-2 h-2 rounded-full shrink-0 ${online ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+                                        {online
+                                            ? <>En línea ahora · respondemos en {RESPONSE_TIME}.</>
+                                            : <>Fuera de horario (Lun–Vie 9:00–18:00, hora de Costa Rica). Puedes escribirnos a cualquier hora: te respondemos el próximo día hábil.</>}
+                                    </p>
+                                )}
                             </div>
 
                             {/* Stats */}
@@ -441,8 +531,9 @@ export default function Contact() {
                                 </div>
 
                                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
-                                    <p className="text-[11px] text-slate-600">
-                                        Los campos con <span className="text-lime-400/60">*</span> son requeridos.
+                                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                                        Los campos con <span className="text-lime-400/60">*</span> son requeridos.<br />
+                                        Usamos tus datos solo para responder tu consulta; no los compartimos con terceros.
                                     </p>
                                     <motion.button
                                         type="submit"
@@ -473,10 +564,17 @@ export default function Contact() {
                                     {submitStatus === 'success' && (
                                         <motion.div
                                             initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                                            className="flex items-center gap-3 p-4 border-l-2 border-emerald-500/60 bg-emerald-500/5"
+                                            ref={statusRef}
+                                            className="flex items-start gap-3 p-4 border-l-2 border-emerald-500/60 bg-emerald-500/5"
                                         >
-                                            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                                            <p className="text-sm text-emerald-400/80">¡Gracias! Hemos recibido tu mensaje. Te contactaremos pronto.</p>
+                                            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                                            <div className="space-y-1">
+                                                <p className="text-sm text-emerald-300">¡Mensaje recibido! Gracias por escribirnos.</p>
+                                                <p className="text-sm text-emerald-400/70">
+                                                    Te enviamos una confirmación a tu correo (revisa también spam). Te respondemos en {RESPONSE_TIME}.
+                                                    ¿Es urgente? Escríbenos por <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-emerald-300">WhatsApp</a>.
+                                                </p>
+                                            </div>
                                         </motion.div>
                                     )}
                                     {submitStatus === 'error' && (

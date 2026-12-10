@@ -7,6 +7,26 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MESSAGE_MAX = 600;
 const CONTACT_TO = process.env.CONTACT_TO_EMAIL || 'jgutierrez@jacana-dev.com';
 
+// Límite simple por IP (en memoria): frena abuso/spam sin dependencias. Se reinicia con cada deploy.
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+const hits = new Map<string, number[]>();
+
+function rateLimited(ip: string): boolean {
+    const now = Date.now();
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+    if (recent.length >= RATE_MAX) {
+        hits.set(ip, recent);
+        return true;
+    }
+    recent.push(now);
+    hits.set(ip, recent);
+    if (hits.size > 5000) {
+        for (const [k, v] of hits) if (v.every((t) => now - t >= RATE_WINDOW_MS)) hits.delete(k);
+    }
+    return false;
+}
+
 const escapeHtml = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -16,6 +36,11 @@ export async function POST(req: Request) {
         body = await req.json();
     } catch {
         return NextResponse.json({ error: 'Solicitud inválida.' }, { status: 400 });
+    }
+
+    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
+    if (rateLimited(ip)) {
+        return NextResponse.json({ error: 'Has enviado varios mensajes seguidos. Espera unos minutos o escríbenos por WhatsApp.' }, { status: 429 });
     }
 
     const name = String(body.name ?? '').trim();
@@ -96,11 +121,47 @@ export async function POST(req: Request) {
             from: MAIL_FROM,
             to: CONTACT_TO,
             replyTo: email,
-            subject: `Nuevo contacto de ${name}${service ? ` - ${service}` : ''}`,
+            subject: `Nuevo contacto de ${name}${service ? ` - ${service}` : ''}`.replace(/[\r\n]+/g, ' '),
             html,
             text,
         });
         if (error) throw new Error(`${error.name ?? 'resend'}: ${error.message}`);
+
+        // Confirmación al visitante: estándar de las grandes empresas. Si falla, no afecta al envío principal.
+        try {
+            const firstName = name.split(/\s+/)[0];
+            const ack = await resend.emails.send({
+                from: MAIL_FROM,
+                to: email,
+                replyTo: CONTACT_TO,
+                subject: 'Recibimos tu mensaje - Jacana Dev',
+                text: [
+                    `Hola ${firstName},`,
+                    '',
+                    'Gracias por escribirnos. Recibimos tu mensaje y te responderemos en menos de 1 día hábil (Lun-Vie 9:00-18:00, hora de Costa Rica).',
+                    '',
+                    'Si es urgente, escríbenos por WhatsApp: https://wa.me/50687905876',
+                    '',
+                    'Jacana Dev',
+                    'jacana-dev.com',
+                ].join('\n'),
+                html: `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Recibimos tu mensaje</title></head>
+<body style="margin:0;padding:24px;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#1f2933;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e1e4e8;border-radius:8px;">
+    <tr><td style="padding:28px;">
+      <p style="margin:0 0 12px 0;font-size:16px;">Hola ${escapeHtml(firstName)},</p>
+      <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;">Gracias por escribirnos. Recibimos tu mensaje y te responderemos en <strong>menos de 1 día hábil</strong> (Lun–Vie 9:00–18:00, hora de Costa Rica).</p>
+      <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;">Si es urgente, escríbenos por <a href="https://wa.me/50687905876" style="color:#4a6b00;">WhatsApp</a>.</p>
+      <p style="margin:0;font-size:13px;color:#6b7785;">Jacana Dev · <a href="https://jacana-dev.com" style="color:#6b7785;">jacana-dev.com</a></p>
+    </td></tr>
+  </table>
+</body></html>`,
+            });
+            if (ack.error) console.error('[api/contact] No se pudo enviar la confirmación al visitante:', ack.error.message);
+        } catch (ackErr) {
+            console.error('[api/contact] Error en la confirmación al visitante:', ackErr);
+        }
     } catch (err) {
         console.error('[api/contact] Error enviando email con Resend:', err);
         return NextResponse.json({ error: 'No se pudo enviar el mensaje. Intenta de nuevo en unos minutos.' }, { status: 502 });
