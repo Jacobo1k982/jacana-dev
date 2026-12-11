@@ -49,9 +49,9 @@ const getAccent = (label: string) =>
 
 // ─── Flat className constants — evitan hydration mismatch por \r\n en template literals ──
 const cx = {
-    btnLogin: 'flex items-center gap-1.5 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.13em] text-slate-400 hover:text-white border border-transparent hover:border-white/10 rounded-sm transition-all duration-200',
+    btnLogin: 'flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 xl:px-4 py-2 text-[11px] font-medium uppercase tracking-[0.13em] text-slate-400 hover:text-white border border-transparent hover:border-white/10 rounded-sm transition-all duration-200',
     // CTA de negocio — la acción que realmente mueve la aguja (antes: "Registrarse")
-    btnPrimary: 'flex items-center gap-1.5 px-5 py-2 bg-white text-[#090d13] text-[11px] font-semibold uppercase tracking-[0.13em] hover:bg-lime-50 transition-colors duration-200',
+    btnPrimary: 'flex shrink-0 items-center gap-1.5 whitespace-nowrap px-5 py-2 bg-white text-[#090d13] text-[11px] font-semibold uppercase tracking-[0.13em] hover:bg-lime-50 transition-colors duration-200',
     btnHamburger: 'lg:hidden w-10 h-10 flex items-center justify-center border border-white/10 hover:border-lime-400/30 transition-colors duration-200',
 };
 
@@ -194,9 +194,10 @@ export default function Navbar() {
                                         whileHover={{ scale: 1.01 }}
                                         whileTap={{ scale: 0.97 }}
                                         className={cx.btnLogin}
+                                        aria-label="Iniciar sesión"
                                     >
                                         <LogIn className="w-3 h-3" />
-                                        Iniciar sesión
+                                        <span className="hidden xl:inline">Iniciar sesión</span>
                                     </motion.button>
                                     <motion.a
                                         href="/Contact"

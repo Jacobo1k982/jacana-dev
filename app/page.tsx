@@ -6,6 +6,7 @@ import WorkIndex from '@/components/home/WorkIndex';
 import ServicesStrip from '@/components/home/ServicesStrip';
 import BlogTeaser from '@/components/home/BlogTeaser';
 import FinalCta from '@/components/home/FinalCta';
+import ProcessSection from '@/components/home/ProcessSection';
 import type { Metadata } from 'next';
 
 // ─────────────────────────────────────────────
@@ -66,6 +67,7 @@ export default function Home() {
         <DaxCloudShowcase />
         <WorkIndex />
         <ServicesStrip />
+        <ProcessSection />
         <TechSection />
         <BlogTeaser />
         <FinalCta />

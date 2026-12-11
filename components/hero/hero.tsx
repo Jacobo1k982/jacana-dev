@@ -6,9 +6,11 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { UserPlus, LogIn, Code2, Zap, Globe, Shield, ArrowRight, MoveDown } from 'lucide-react';
+import { UserPlus, LogIn, ArrowRight } from 'lucide-react';
 import { UserMenu } from '@/components/auth';
 import { HeroDialogs } from './HeroDialogs';
+import CountUp from '@/components/ui/CountUp';
+import Marquee from '@/components/ui/Marquee';
 
 function MatrixRain() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -145,34 +147,26 @@ function RotatingWord({ words, interval = 2200 }: { words: string[]; interval?: 
     );
 }
 
-function ScrollCue() {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.8, duration: 0.6 }}
-            className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        >
-            <span className="text-[9px] uppercase tracking-[0.35em] text-slate-600">Descubre más</span>
-            <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}>
-                <MoveDown className="w-3.5 h-3.5 text-lime-400/50" />
-            </motion.div>
-        </motion.div>
-    );
-}
+// Stack real: solo tecnologías usadas en los proyectos publicados.
+const STACK = [
+    'Next.js', 'React', 'TypeScript', 'NestJS', 'PostgreSQL', 'Prisma', 'React Native', 'Expo',
+    'Docker', 'Nginx', 'Turborepo', 'GitHub Actions', 'n8n',
+] as const;
 
-function StatPill({ value, label, delay }: { value: string; label: string; delay: number }) {
+function StatPill({ value, suffix = '', label, delay }: { value: number; suffix?: string; label: string; delay: number }) {
     return (
         <motion.div
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col border-l border-slate-700/60 pl-4"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col border-l border-lime-400/30 pl-5"
         >
-            <span className="text-2xl font-light text-white leading-none" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
-                {value}
-            </span>
-            <span className="text-[9px] uppercase tracking-[0.2em] text-slate-600 mt-0.5">{label}</span>
+            <CountUp
+                value={value}
+                suffix={suffix}
+                className="text-4xl font-light leading-none text-white tabular-nums sm:text-5xl"
+            />
+            <span className="mt-2 text-xs uppercase tracking-[0.18em] text-slate-400">{label}</span>
         </motion.div>
     );
 }
@@ -261,6 +255,19 @@ export default function Hero() {
             <motion.div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-8 pt-36 sm:pt-32 md:pt-28" style={{ y: contentY }}>
                 <div className="flex flex-col items-start max-w-4xl">
 
+                    <motion.p
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 8 }}
+                        transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                        className="inline-flex items-center gap-2.5 border border-lime-400/25 bg-lime-400/[0.06] px-3.5 py-1.5 text-[11px] uppercase tracking-[0.22em] text-lime-200"
+                    >
+                        <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400/70 motion-reduce:animate-none" />
+                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-400" />
+                        </span>
+                        Software a la medida · Costa Rica
+                    </motion.p>
+
                     {/* ── WORDMARK: misma tipografía del logo (Zen Dots) ── */}
                     {isVisible && (
                         <h1
@@ -305,7 +312,7 @@ export default function Hero() {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 16 }}
                         transition={{ delay: 1.3, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                        className="mt-8 text-sm md:text-base text-slate-400 max-w-md leading-relaxed"
+                        className="mt-8 text-base md:text-lg text-slate-300 max-w-lg leading-relaxed"
                     >
                         Convertimos tu idea en un producto que genera{' '}
                         <RotatingWord words={['ingresos', 'clientes', 'resultados', 'ventas']} />{' '}
@@ -357,67 +364,66 @@ export default function Hero() {
                                     </Link>
                                 </motion.div>
                             ) : (
-                                <motion.div key="guest" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-wrap items-center gap-3">
-                                    {/* 1. Acción principal: la que mueve la aguja del negocio */}
-                                    <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-                                        <Link
-                                            href="/Contact"
-                                            className="group flex items-center gap-2.5 px-7 py-3.5 bg-white text-[#090d13] text-xs font-medium uppercase tracking-[0.15em] hover:bg-lime-50 transition-colors"
-                                        >
-                                            Cotiza tu proyecto
-                                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                                        </Link>
-                                    </motion.div>
-                                    {/* 2. Acción secundaria: usuarios que ya confían en nosotros */}
-                                    <motion.button onClick={() => setShowLogin(true)} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} className="flex items-center gap-2 px-6 py-3.5 border border-slate-700/60 hover:border-lime-400/40 text-slate-400 hover:text-white text-xs font-medium uppercase tracking-[0.15em] transition-all">
-                                        <LogIn className="w-3.5 h-3.5" />
-                                        Iniciar sesión
-                                    </motion.button>
-                                    {/* 3. Acción terciaria: crear cuenta nueva */}
-                                    <motion.button onClick={() => setShowRegister(true)} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} className="flex items-center gap-2 px-6 py-3.5 text-slate-500 hover:text-lime-400/80 text-xs font-medium uppercase tracking-[0.15em] transition-colors">
-                                        <UserPlus className="w-3.5 h-3.5" />
-                                        Crear cuenta
-                                    </motion.button>
+                                <motion.div key="guest" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-start gap-5">
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        {/* 1. Acción principal: la que mueve la aguja del negocio */}
+                                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                                            <Link
+                                                href="/Contact"
+                                                className="group relative flex items-center gap-2.5 overflow-hidden bg-lime-400 px-8 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#090d13] shadow-[0_0_40px_-10px_rgba(176,208,0,0.7)] transition-colors hover:bg-lime-300"
+                                            >
+                                                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-[40%] w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent group-hover:animate-[sheen_900ms_ease-out]" />
+                                                Cotiza tu proyecto
+                                                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                                            </Link>
+                                        </motion.div>
+                                        {/* 2. Acción secundaria: ver evidencia */}
+                                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                                            <Link
+                                                href="/projects"
+                                                className="flex items-center gap-2.5 border border-slate-600 px-7 py-4 text-xs font-medium uppercase tracking-[0.16em] text-slate-200 transition-all hover:border-lime-400/60 hover:text-white"
+                                            >
+                                                Ver proyectos
+                                            </Link>
+                                        </motion.div>
+                                    </div>
+                                    {/* 3. Cuenta: discreto, para quien ya es cliente */}
+                                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
+                                        ¿Ya eres cliente?
+                                        <button type="button" onClick={() => setShowLogin(true)} className="inline-flex items-center gap-1.5 text-slate-200 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-lime-300 hover:decoration-lime-400/60">
+                                            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                                            Inicia sesión
+                                        </button>
+                                        <span aria-hidden="true" className="text-slate-600">·</span>
+                                        <button type="button" onClick={() => setShowRegister(true)} className="inline-flex items-center gap-1.5 text-slate-200 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-lime-300 hover:decoration-lime-400/60">
+                                            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                                            Crear cuenta
+                                        </button>
+                                    </p>
                                 </motion.div>
                             )}
                         </AnimatePresence>
                     </motion.div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 12 }}
-                        transition={{ delay: 2, duration: 0.6 }}
-                        className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-5"
-                    >
-                        <StatPill value={String(SITE_STATS.projects)} label="Proyectos desarrollados" delay={2.1} />
-                        <StatPill value={String(SITE_STATS.ownProducts)} label="Productos propios" delay={2.2} />
-                        <StatPill value={`${SITE_STATS.years} años`} label="Construyendo software" delay={2.3} />
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: isVisible ? 1 : 0 }}
-                        transition={{ delay: 2.5, duration: 0.6 }}
-                        className="mt-10 flex items-center gap-3 flex-wrap"
-                    >
-                        <span className="text-[9px] uppercase tracking-[0.3em] text-slate-700 mr-1">Stack</span>
-                        {[
-                            { icon: Code2, label: 'React' },
-                            { icon: Zap, label: 'Next.js' },
-                            { icon: Globe, label: 'Node.js' },
-                            { icon: Shield, label: 'TypeScript' },
-                        ].map(({ icon: Icon, label }, i) => (
-                            <motion.div key={label} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.5 + i * 0.07 }} className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-800/60 hover:border-lime-400/30 text-slate-500 hover:text-slate-300 transition-all cursor-default">
-                                <Icon className="w-3 h-3" />
-                                <span className="text-[10px] uppercase tracking-[0.12em]">{label}</span>
-                            </motion.div>
-                        ))}
-                    </motion.div>
+                    <div className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-6">
+                        <StatPill value={SITE_STATS.projects} label="Proyectos desarrollados" delay={2.0} />
+                        <StatPill value={SITE_STATS.ownProducts} label="Productos propios" delay={2.12} />
+                        <StatPill value={parseInt(String(SITE_STATS.years), 10) || 0} suffix={String(SITE_STATS.years).includes('+') ? '+' : ''} label="Años construyendo software" delay={2.24} />
+                    </div>
 
                 </div>
             </motion.div>
 
-            <ScrollCue />
+            {/* Cinta de stack real, pegada al borde inferior del hero */}
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: isVisible ? 1 : 0 }}
+                transition={{ delay: 2.4, duration: 0.8 }}
+                className="absolute inset-x-0 bottom-0 z-[5] border-t border-slate-800/70 bg-[#090d13]/70 py-4 backdrop-blur-sm"
+            >
+                <p className="sr-only">Tecnologías que usamos en producción: {STACK.join(', ')}.</p>
+                <Marquee items={STACK} />
+            </motion.div>
 
             <HeroDialogs
                 showLogin={showLogin}

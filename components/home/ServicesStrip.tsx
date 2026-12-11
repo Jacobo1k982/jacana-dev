@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, Monitor, Server, Smartphone, Cloud, Database, Brain, Plug, Compass } from 'lucide-react';
 import SectionBackdrop from '@/components/ui/SectionBackdrop';
+import SpotlightCard from '@/components/ui/SpotlightCard';
 
 const DISPLAY = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
 
@@ -25,6 +26,11 @@ export default function ServicesStrip() {
             <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
                 <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
                     <header className="lg:sticky lg:top-28 lg:self-start">
+                        <p className="mb-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-lime-300/90" style={{ fontFamily: 'var(--font-mono), ui-monospace, monospace' }}>
+                            <span className="tabular-nums text-lime-400">03</span>
+                            <span aria-hidden="true" className="h-px w-10 bg-lime-400/50" />
+                            Servicios
+                        </p>
                         <h2 id="services-title" className="text-balance text-4xl font-light leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl" style={DISPLAY}>
                             Qué podemos hacer por tu negocio
                         </h2>
@@ -40,23 +46,28 @@ export default function ServicesStrip() {
                         </Link>
                     </header>
 
-                    <ul className="grid border-t border-slate-800/80 sm:grid-cols-2">
-                        {SERVICES.map(({ icon: Icon, name, body, href }, i) => (
-                            <li
-                                key={name}
-                                className={`border-b border-slate-800/80 ${i % 2 === 0 ? 'sm:border-r' : ''}`}
-                            >
-                                <Link
-                                    href={href}
-                                    className="group flex h-full flex-col gap-3 p-6 outline-none transition-colors hover:bg-lime-400/[0.04] focus-visible:bg-lime-400/[0.06] sm:p-7"
+                    <SpotlightCard className="border border-slate-800/80 bg-[#0d131b]/60">
+                        <ul className="grid sm:grid-cols-2">
+                            {SERVICES.map(({ icon: Icon, name, body, href }, i) => (
+                                <li
+                                    key={name}
+                                    className={`border-slate-800/80 ${i < SERVICES.length - 1 ? 'border-b' : ''} ${i % 2 === 0 ? 'sm:border-r' : ''} ${i >= SERVICES.length - 2 ? 'sm:border-b-0' : ''}`}
                                 >
-                                    <Icon className="h-5 w-5 text-lime-400/80 transition-colors group-hover:text-lime-300" aria-hidden="true" />
-                                    <span className="text-lg font-medium text-white">{name}</span>
-                                    <span className="text-sm leading-relaxed text-slate-400">{body}</span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                                    <Link
+                                        href={href}
+                                        className="group flex h-full flex-col gap-3 p-6 outline-none transition-colors hover:bg-lime-400/[0.05] focus-visible:bg-lime-400/[0.07] sm:p-7"
+                                    >
+                                        <span className="flex items-center justify-between">
+                                            <Icon className="h-5 w-5 text-lime-400/80 transition-all group-hover:-translate-y-0.5 group-hover:text-lime-300" aria-hidden="true" />
+                                            <ArrowRight className="h-4 w-4 -translate-x-1 text-slate-600 opacity-0 transition-all group-hover:translate-x-0 group-hover:text-lime-300 group-hover:opacity-100" aria-hidden="true" />
+                                        </span>
+                                        <span className="text-lg font-medium text-white">{name}</span>
+                                        <span className="text-sm leading-relaxed text-slate-400">{body}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </SpotlightCard>
                 </div>
             </div>
         </section>
