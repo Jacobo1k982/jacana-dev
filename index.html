@@ -165,6 +165,9 @@ footer .wa{background:var(--jl);color:var(--jc)}footer .wa:hover{color:var(--jc)
 }
 @media(orientation:landscape) and (max-height:500px){#rail{bottom:52px}.th{width:44px;height:44px}}
 main{overflow-x:clip}
+
+#tilt{position:absolute;right:16px;top:calc(78px + env(safe-area-inset-top));padding:9px 14px;border-radius:99px;font-size:12px;font-weight:600;color:var(--fg);background:color-mix(in srgb,var(--bg2) 62%,transparent);border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);backdrop-filter:blur(8px)}
+#tilt[hidden]{display:none}
 html.lenis,
 html.lenis body {
   height: auto;
@@ -203,6 +206,7 @@ html.lenis body {
 <aside id="drawer" aria-label="Carrito"><header><div class="logo">Tu carrito</div><button id="close" style="padding:6px 12px">Cerrar</button></header><ul id="lines"></ul><div class="total"><span>Total</span><span id="total">₡0</span></div><button class="cta" id="pay">Finalizar compra</button></aside>
 <main>
 <section id="inicio" class="hero">
+ <button id="tilt" type="button" hidden>Inclinar con el teléfono</button>
  <div class="info"><div><h1 id="name"></h1><p id="tag"></p></div><div class="price" id="price"></div></div>
  <div class="card"><h3>Elegí tu talla</h3><div class="grid"></div>
   <button class="cta" id="add">Agregar al carrito</button></div>
