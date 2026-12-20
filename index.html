@@ -188,6 +188,51 @@ main{overflow-x:clip}
 
 #tilt{position:absolute;right:16px;top:calc(78px + env(safe-area-inset-top));padding:9px 14px;border-radius:99px;font-size:12px;font-weight:600;color:var(--fg);background:color-mix(in srgb,var(--bg2) 62%,transparent);border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);backdrop-filter:blur(8px)}
 #tilt[hidden]{display:none}
+/* ayuda: tallas, confianza, preguntas */
+.sz-sec,.faq{display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding:14vh 4vw 6vh;align-items:start}
+.sz-sec h2,.faq h2,.trust h2{text-wrap:balance}
+.how{list-style:none;counter-reset:s;margin-top:34px;max-width:46ch}
+.how li{counter-increment:s;position:relative;padding:16px 0 16px 52px;border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}.how li:last-child{border-bottom:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.how li:before{content:counter(s);position:absolute;left:0;top:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 17px Anton,sans-serif;color:var(--acc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 55%,transparent)}
+.how b{display:block;font-weight:600;font-size:16px}.how span{display:block;font-size:14px;opacity:.7;margin-top:3px;line-height:1.5}
+.sz-r{padding:28px;border-radius:28px;background:color-mix(in srgb,var(--bg2) 55%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 14%,transparent),0 40px 60px -40px #000c;backdrop-filter:blur(10px)}
+.seg{display:flex;gap:8px;margin-bottom:26px}
+.fl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:14px}.fl output{font:600 18px Inter,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+#foot{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;touch-action:pan-y}
+#foot::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:color-mix(in srgb,var(--fg) 22%,transparent)}
+#foot::-moz-range-track{height:4px;border-radius:4px;background:color-mix(in srgb,var(--fg) 22%,transparent)}
+#foot::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;margin-top:-11px;background:var(--acc);border:4px solid var(--bg2);box-shadow:0 0 0 1px var(--acc),0 6px 14px #0006}
+#foot::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:4px solid var(--bg2);box-shadow:0 0 0 1px var(--acc)}
+#foot:focus-visible{outline:2px solid var(--acc);outline-offset:6px;border-radius:8px}
+.res{display:flex;align-items:flex-end;justify-content:space-between;margin:22px 0 4px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.res span{font-size:14px;opacity:.7;padding-bottom:12px}.res b{font:400 clamp(84px,9vw,128px)/.9 Anton,sans-serif;color:var(--fg)}
+.szrow{display:flex;gap:6px;margin:18px 0 14px}
+.szrow i{flex:1;text-align:center;font-style:normal;font-size:13px;font-weight:600;padding:9px 0;border-radius:12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 16%,transparent);opacity:.6;transition:background .25s,color .25s,opacity .25s,transform .25s}
+.szrow i.on{background:var(--acc);color:var(--on);opacity:1;box-shadow:none;transform:translateY(-3px)}
+.szn{font-size:14px;line-height:1.55;opacity:.75;min-height:3.1em;margin-bottom:18px}
+.sz-r .cta{display:block;text-align:center;padding:15px;font-size:14px}
+.trust{padding:10vh 4vw 6vh}.trust h2{margin-bottom:34px}
+.tr{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
+.tr li{padding:28px 26px 8px 0;margin-right:26px;border-right:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}.tr li:last-child{border-right:0;margin-right:0}
+.tr svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:18px}
+.tr b{display:block;font:400 24px/1.1 Anton,sans-serif;text-transform:uppercase;margin-bottom:10px}.tr p{font-size:14px;line-height:1.6;opacity:.72}
+.dm{margin-top:26px;font-size:12px;opacity:.5}
+.faq{padding-top:8vh;padding-bottom:12vh}
+.fq-r details{border-top:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}.fq-r details:last-child{border-bottom:1px solid color-mix(in srgb,var(--fg) 16%,transparent)}
+.fq-r summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-size:17px;font-weight:600;line-height:1.35}
+.fq-r summary::-webkit-details-marker{display:none}
+.fq-r summary:after{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(var(--acc),var(--acc)) center/10px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) center/1.5px 10px no-repeat;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 50%,transparent);transition:transform .35s,background-color .25s}
+.fq-r details[open] summary:after{transform:rotate(45deg)}
+.fq-r summary:hover{color:var(--acc)}.fq-r summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.fq-r details p{padding:0 46px 24px 0;font-size:15px;line-height:1.7;opacity:.78;max-width:62ch}
+@media(max-width:860px){
+ .sz-sec,.faq{grid-template-columns:1fr;gap:34px;padding:72px 16px 24px}
+ .sz-r{padding:20px;border-radius:24px}.res b{font-size:96px}
+ .trust{padding:64px 16px 16px}.tr{grid-template-columns:1fr 1fr}
+ .tr li{border-right:0;margin-right:0;padding:24px 14px 20px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 12%,transparent)}.tr b{font-size:20px}.tr p{font-size:13px}
+ .faq{padding-bottom:64px}.fq-r summary{font-size:16px;padding:18px 0}.fq-r details p{padding-right:8px}
+ .seg .chip{min-height:44px}
+}
 html.lenis,
 html.lenis body {
   height: auto;
@@ -219,8 +264,8 @@ html.lenis body {
 <canvas id="gl" aria-label="Tenis en 3D, arrastrá para girarlo"></canvas>
 <svg id="lead" aria-hidden="true"><path/><circle r="6"/></svg>
 <div id="load"><b id="pct">0</b><span>Preparando tu par</span></div>
-<header id="top"><div class="logo">PASO<b>.</b></div><nav><a href="#inicio">Colección</a><a href="#partes">Por dentro</a><a href="#tienda">Tienda</a><a href="#contacto">Contacto</a></nav><button id="bag">Carrito<span id="count">0</span></button><button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="nav2"><i></i><i></i></button></header>
-<nav id="nav2"><a href="#inicio">Colección</a><a href="#partes">Por dentro</a><a href="#tienda">Tienda</a><a href="#contacto">Contacto</a></nav>
+<header id="top"><div class="logo">PASO<b>.</b></div><nav><a href="#inicio">Colección</a><a href="#partes">Por dentro</a><a href="#tienda">Tienda</a><a href="#tallas">Tallas</a><a href="#contacto">Contacto</a></nav><button id="bag">Carrito<span id="count">0</span></button><button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="nav2"><i></i><i></i></button></header>
+<nav id="nav2"><a href="#inicio">Colección</a><a href="#partes">Por dentro</a><a href="#tienda">Tienda</a><a href="#tallas">Tallas</a><a href="#contacto">Contacto</a></nav>
 <div id="toast" role="status"></div>
 <div id="shade"></div>
 <aside id="drawer" aria-label="Carrito"><header><div class="logo">Tu carrito</div><button id="close" style="padding:6px 12px">Cerrar</button></header><ul id="lines"></ul><div class="total"><span>Total</span><span id="total">₡0</span></div><button class="cta" id="pay">Finalizar compra</button></aside>
@@ -243,6 +288,34 @@ html.lenis body {
 </div></section>
 <section id="tienda" class="shop"><div class="sh"><div><h2>Un par para cada plan</h2><p class="sub">Cada modelo en 3D, con su precio y sus tallas a la vista. Elegí el tuyo y miralo desde todos los ángulos.</p></div><span id="cnt" aria-live="polite"></span></div><div id="chips" role="group" aria-label="Categoría"></div><div class="items" id="items"></div><div class="dots" id="dots"></div></section>
 <div class="band" aria-hidden="true"><div id="band"></div></div>
+<section id="tallas" class="sz-sec">
+ <div class="sz-l rv"><h2>Tu talla, sin adivinar</h2><p class="sub">Medí tu pie, movela en la regla y te decimos qué número pedir. Todos los modelos de la tienda siguen esta misma tabla.</p>
+  <ol class="how"><li><b>Poné el pie sobre una hoja</b><span>Descalzo, con el talón contra la pared.</span></li><li><b>Marcá el dedo más largo</b><span>Con un lápiz recto, sin inclinarlo.</span></li><li><b>Medí hasta la pared</b><span>Hacelo con los dos pies y usá el más largo.</span></li></ol></div>
+ <div class="sz-r rv" role="group" aria-label="Calculadora de talla">
+  <div class="seg" id="sex" role="group" aria-label="Tabla"><button class="chip" data-s="h" aria-pressed="true">Hombre</button><button class="chip" data-s="m" aria-pressed="false">Mujer</button></div>
+  <label for="foot" class="fl">Largo de tu pie <output id="fv">25,0 cm</output></label>
+  <input id="foot" type="range" min="21" max="28" step="0.1" value="25">
+  <div class="res"><span>Tu talla</span><b id="rs">40</b></div>
+  <div class="szrow" id="szrow" aria-hidden="true"></div>
+  <p class="szn" id="szn"></p>
+  <a class="cta" href="#tienda">Ver los modelos</a>
+ </div>
+</section>
+<section id="confianza" class="trust"><h2 class="rv">Comprá tranquilo</h2><ul class="tr">
+ <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/></svg><b>Envíos a todo el país</b><p>Te lo llevamos a la puerta y te avisamos cuando salga el pedido.</p></li>
+ <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg><b>Cambio de talla</b><p>Si no te queda, lo cambiás por otra talla sin vueltas dentro de los primeros 30 días.</p></li>
+ <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Garantía de fábrica</b><p>Costuras y suela cubiertas contra defectos de fabricación durante 6 meses.</p></li>
+ <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b>Te atendemos por chat</b><p>Una persona real te ayuda a elegir modelo y talla, de lunes a sábado.</p></li>
+</ul><p class="dm rv">Estas condiciones son de ejemplo para el demo. Se ajustan a las políticas reales de cada tienda.</p></section>
+<section id="preguntas" class="faq"><div class="fq-l rv"><h2>Preguntas frecuentes</h2><p class="sub">Lo que más nos preguntan antes de comprar.</p></div>
+ <div class="fq-r rv">
+  <details><summary>¿Cuánto tarda en llegar mi pedido?</summary><p>Dentro del área metropolitana, de 1 a 2 días hábiles. Al resto del país, de 3 a 5 días hábiles. Recibís el número de seguimiento por mensaje.</p></details>
+  <details><summary>¿Puedo cambiar la talla o el color?</summary><p>Sí. Tenés 30 días desde que lo recibís, con los tenis sin uso y en su caja. Te enviamos el par nuevo y recogemos el anterior.</p></details>
+  <details><summary>¿Cómo sé qué talla pedir?</summary><p>Usá la calculadora de arriba: medís el largo del pie y te marca la talla. Si quedás entre dos números, elegí el más grande.</p></details>
+  <details><summary>¿Qué formas de pago aceptan?</summary><p>Tarjeta de crédito o débito, SINPE Móvil y pago contra entrega en zonas seleccionadas.</p></details>
+  <details><summary>¿Cómo cuido mis tenis?</summary><p>Limpialos con un paño húmedo y jabón suave, y dejalos secar a la sombra. Evitá la lavadora y el sol directo, porque debilitan el pegamento y la tela.</p></details>
+  <details><summary>¿Los colores se ven igual que en la pantalla?</summary><p>Muy parecido. Cada pantalla muestra el color un poco distinto, y la gamuza y la malla cambian de tono según la luz.</p></details>
+ </div></section>
 <section id="final" class="end"><h2>Encontrá tu paso</h2><a class="cta" href="#inicio">Elegir color y talla</a></section>
 </main>
 <footer id="contacto">
